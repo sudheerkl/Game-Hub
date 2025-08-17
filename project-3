@@ -1,0 +1,337 @@
+
+GAME OF TIC-TAC-TOE:
+
+import random
+
+def display_board(board):
+    """Display the current game board"""
+    print("\n   |   |   ")
+    print(f" {board[0]} | {board[1]} | {board[2]} ")
+    print("___|___|___")
+    print("   |   |   ")
+    print(f" {board[3]} | {board[4]} | {board[5]} ")
+    print("___|___|___")
+    print("   |   |   ")
+    print(f" {board[6]} | {board[7]} | {board[8]} ")
+    print("   |   |   \n")
+
+def check_winner(board):
+    """Check if there's a winner"""
+    win_patterns = [
+        [0,1,2], [3,4,5], [6,7,8],  # Rows
+        [0,3,6], [1,4,7], [2,5,8],  # Columns
+        [0,4,8], [2,4,6]            # Diagonals
+    ]
+    
+    for pattern in win_patterns:
+        if board[pattern[0]] == board[pattern[1]] == board[pattern[2]] != ' ':
+            return board[pattern[0]]
+    return None
+
+def is_board_full(board):
+    """Check if the board is full"""
+    return ' ' not in board
+
+def get_available_moves(board):
+    """Get list of available move positions"""
+    return [i for i, spot in enumerate(board) if spot == ' ']
+
+def player_move(board):
+    """Handle player's move with validation"""
+    while True:
+        try:
+            move = int(input("Enter your move (1-9): ")) - 1
+            if move < 0 or move > 8:
+                print("❌ Please enter a number between 1-9!")
+                continue
+            if board[move] != ' ':
+                print("❌ That position is already taken!")
+                continue
+            return move
+        except ValueError:
+            print("❌ Please enter a valid number!")
+
+def computer_move(board):
+    """Generate computer move using random selection"""
+    available = get_available_moves(board)
+    return random.choice(available)
+
+def play_tic_tac_toe():
+    """Main game loop for Tic-Tac-Toe"""
+    print("🎮 Welcome to Tic-Tac-Toe!")
+    print("You are 'X' and computer is 'O'")
+    print("Positions are numbered 1-9:")
+    print(" 1 | 2 | 3 ")
+    print("___|___|___")
+    print(" 4 | 5 | 6 ")
+    print("___|___|___")
+    print(" 7 | 8 | 9 ")
+    print()
+    
+    while True:
+        # Initialize game
+        board = [' '] * 9
+        current_player = 'X'  # Player starts first
+        
+        while True:
+            display_board(board)
+            
+            if current_player == 'X':
+                # Player's turn
+                print("Your turn!")
+                move = player_move(board)
+                board[move] = 'X'
+            else:
+                # Computer's turn
+                print("Computer's turn...")
+                move = computer_move(board)
+                board[move] = 'O'
+                print(f"Computer chose position {move + 1}")
+            
+            # Check for winner
+            winner = check_winner(board)
+            if winner:
+                display_board(board)
+                if winner == 'X':
+                    print("🎉 Congratulations! You won!")
+                else:
+                    print("💻 Computer wins! Better luck next time!")
+                break
+            
+            # Check for draw
+            if is_board_full(board):
+                display_board(board)
+                print("🤝 It's a draw!")
+                break
+            
+            # Switch players
+            current_player = 'O' if current_player == 'X' else 'X'
+        
+        # Ask for replay
+        replay = input("\nPlay again? (y/n): ").lower()
+        if replay != 'y':
+            print("Thanks for playing! 👋")
+            break
+
+if __name__ == "__main__":
+    play_tic_tac_toe()
+
+
+
+
+
+
+
+GAME OF HANGMAN :
+
+import random
+
+def display_hangman(wrong_count):
+    """Display hangman drawing based on wrong guesses"""
+    stages = [
+        """
+           --------
+           |      |
+           |      
+           |    
+           |      
+           |     
+           -
+        """,
+        """
+           --------
+           |      |
+           |      😵
+           |    
+           |      
+           |     
+           -
+        """,
+        """
+           --------
+           |      |
+           |      😵
+           |      |
+           |      |
+           |     
+           -
+        """,
+        """
+           --------
+           |      |
+           |      😵
+           |     /|
+           |      |
+           |     
+           -
+        """,
+        """
+           --------
+           |      |
+           |      😵
+           |     /|\\
+           |      |
+           |     
+           -
+        """,
+        """
+           --------
+           |      |
+           |      😵
+           |     /|\\
+           |      |
+           |     / 
+           -
+        """,
+        """
+           --------
+           |      |
+           |      😵
+           |     /|\\
+           |      |
+           |     / \\
+           -
+        """
+    ]
+    return stages[wrong_count]
+
+def display_word(word, guessed_letters):
+    """Display word with guessed letters revealed"""
+    display = ""
+    for letter in word:
+        if letter in guessed_letters:
+            display += letter + " "
+        else:
+            display += "_ "
+    return display.strip()
+
+def get_random_word():
+    """Select random word from predefined categories"""
+    word_categories = {
+        'animals': ['elephant', 'giraffe', 'penguin', 'kangaroo', 'butterfly', 'octopus', 'dolphin', 'tiger'],
+        'technology': ['computer', 'internet', 'software', 'algorithm', 'database', 'programming', 'artificial', 'quantum'],
+        'science': ['chemistry', 'physics', 'biology', 'astronomy', 'molecule', 'electron', 'gravity', 'evolution'],
+        'countries': ['australia', 'brazil', 'canada', 'denmark', 'egypt', 'france', 'greece', 'hungary'],
+        'foods': ['pizza', 'chocolate', 'sandwich', 'spaghetti', 'hamburger', 'croissant', 'tacos', 'sushi']
+    }
+    
+    category = random.choice(list(word_categories.keys()))
+    word = random.choice(word_categories[category])
+    return word.lower(), category
+
+def player_guess():
+    """Get and validate player's letter guess"""
+    while True:
+        guess = input("Enter a letter: ").lower()
+        if len(guess) != 1:
+            print("❌ Please enter only one letter!")
+            continue
+        if not guess.isalpha():
+            print("❌ Please enter a valid letter!")
+            continue
+        return guess
+
+def check_winner(word, guessed_letters):
+    """Check if player has guessed the entire word"""
+    for letter in word:
+        if letter not in guessed_letters:
+            return False
+    return True
+
+def play_hangman():
+    """Main game loop for Hangman"""
+    print("🎮 Welcome to Hangman!")
+    print("Guess the word letter by letter!")
+    
+    max_wrong_guesses = 6
+    
+    while True:
+        # Initialize game
+        word, category = get_random_word()
+        guessed_letters = []
+        wrong_letters = []
+        wrong_count = 0
+        
+        print(f"\n📚 Category: {category.title()}")
+        print(f"Word has {len(word)} letters")
+        
+        while True:
+            # Display current state
+            print("\n" + "="*50)
+            print(display_hangman(wrong_count))
+            print(f"Word: {display_word(word, guessed_letters)}")
+            print(f"Guessed letters: {', '.join(sorted(guessed_letters)) if guessed_letters else 'None'}")
+            print(f"Wrong letters: {', '.join(sorted(wrong_letters)) if wrong_letters else 'None'}")
+            print(f"Wrong guesses remaining: {max_wrong_guesses - wrong_count}")
+            
+            # Check for win
+            if check_winner(word, guessed_letters):
+                print(f"\n🎉 Congratulations! You guessed '{word}' correctly!")
+                break
+            
+            # Check for loss
+            if wrong_count >= max_wrong_guesses:
+                print(f"\n💀 Game Over! The word was '{word}'")
+                break
+            
+            # Get player's guess
+            guess = player_guess()
+            
+            # Check if already guessed
+            if guess in guessed_letters or guess in wrong_letters:
+                print("❌ You already guessed that letter!")
+                continue
+            
+            # Process guess
+            if guess in word:
+                guessed_letters.append(guess)
+                print(f"✅ Good guess! '{guess}' is in the word!")
+            else:
+                wrong_letters.append(guess)
+                wrong_count += 1
+                print(f"❌ Sorry! '{guess}' is not in the word.")
+        
+        # Ask for replay
+        replay = input("\nPlay again? (y/n): ").lower()
+        if replay != 'y':
+            print("Thanks for playing! 👋")
+            break
+
+if __name__ == "__main__":
+    play_hangman()
+
+
+
+
+🎮 Combined Game Launcher:
+
+import random
+
+# [Include all the functions from above here]
+
+def main_menu():
+    """Main menu to choose between games"""
+    print("🎮 GAME HUB 🎮")
+    print("Choose your game:")
+    print("1. Tic-Tac-Toe")
+    print("2. Hangman")
+    print("3. Exit")
+    
+    while True:
+        try:
+            choice = int(input("\nEnter your choice (1-3): "))
+            if choice == 1:
+                play_tic_tac_toe()
+            elif choice == 2:
+                play_hangman()
+            elif choice == 3:
+                print("Thanks for playing! Goodbye! 👋")
+                break
+            else:
+                print("❌ Please enter 1, 2, or 3!")
+        except ValueError:
+            print("❌ Please enter a valid number!")
+
+if __name__ == "__main__":
+    main_menu()
+
